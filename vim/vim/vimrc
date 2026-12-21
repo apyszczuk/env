@@ -207,7 +207,7 @@ nnoremap <C-L>dF                    :silent G fetch \| :G diff FETCH_HEAD HEAD -
 
 
 " ---- vim-cool --------------------------------------------------------------------------
-let g:cool_total_matches            = 1
+let g:cool_total_matches            = 0 " because of the vimdiff bug
 
 
 
