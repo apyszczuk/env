@@ -22,6 +22,7 @@ cnoremap <C-B>      <Left>
 cnoremap <C-F>      <Right>
 cnoremap <Esc>b     <S-Left>
 cnoremap <Esc>f     <S-Right>
+cnoremap <C-K>      <C-\>estrpart(getcmdline(),0,getcmdpos()-1)<CR>
 
 set cedit=^O
 
