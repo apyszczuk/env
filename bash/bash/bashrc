@@ -42,18 +42,6 @@ export HISTSIZE=-1
 
 
 # PROMPT -----------------------------------------------------------------------
-function _print_in_color()
-{
-    color="$1"
-    str="$2"
-
-    # "\[" and "\]" are special characters to begin and end sequence of
-    # non-printing characters. Without them, prompt gets messy.
-    #
-    # https://www.gnu.org/savannah-checkouts/gnu/bash/manual/bash.html#index-prompting
-    printf "\[\033[%sm\]%s\[\033[0m\]" "$color" "$str"
-}
-
 function _prompt()
 {
     path_color="01;37"
@@ -64,8 +52,12 @@ function _prompt()
         prompt_color="01;32"
     fi
 
-    _print_in_color "$path_color" "\w"
-    _print_in_color "$prompt_color" " >> "
+    # "\[" and "\]" are special characters to begin and end sequence of
+    # non-printing characters. Without them, prompt gets messy.
+    #
+    # www.gnu.org/savannah-checkouts/gnu/bash/manual/bash.html#index-prompting
+    printf "\[\033[%sm\]\w\[\033[0m\]" "$path_color"
+    printf "\[\033[%sm\] >> \[\033[0m\]" "$prompt_color"
 }
 
 function _prompt_main()
