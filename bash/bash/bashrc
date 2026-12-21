@@ -43,13 +43,6 @@ export HISTCONTROL=ignorespace:erasedups
 export HISTSIZE=-1
 
 # PROMPT ---------------------------------------------------------------------------------
-
-_color_white="01;37"
-_color_yellow="01;33"
-_color_blue="38;5;33"
-_color_red="01;31"
-_color_green="01;32"
-
 function _print_in_color()
 {
     color="$1"
@@ -62,115 +55,18 @@ function _print_in_color()
     printf "\[\033[%sm\]%s\[\033[0m\]" "$color" "$str"
 }
 
-function _prompt_git_status_parse()
-{
-    status="$1"
-    greptext="$2"
-    ret="$3"
-
-    value=$(printf "$status" | grep "$greptext")
-    
-    if [ "$value" == "" ]; then
-        printf ""
-    else
-        printf "$ret"
-    fi
-}
-
-function _prompt_git_untracked()
-{
-    _prompt_git_status_parse "$1" "^Untracked files:" "%%"
-}
-
-function _prompt_git_modified()
-{
-    _prompt_git_status_parse "$1" "^Changes not staged for commit:" "*"
-}
-
-function _prompt_git_staged()
-{
-    _prompt_git_status_parse "$1" "^Changes to be committed:" "+"
-}
-
-function _prompt_git_branch_up_to_date()
-{
-    _prompt_git_status_parse "$1" "^Your branch is up to date with" "="
-}
-
-function _prompt_git_branch_ahead()
-{
-    _prompt_git_status_parse "$1" "^Your branch is ahead of" ">"
-}
-
-function _prompt_git_branch_behind()
-{
-    _prompt_git_status_parse "$1" "^Your branch is behind" "<"
-}
-
-function _prompt_git_branch_diverged()
-{
-    _prompt_git_status_parse "$1" "^Your branch and '.*' have diverged" "<>"
-}
-
-function _prompt_git_branch_name()
-{
-    stat="$1"
-    branch_name=$(printf "$stat" | grep "^On branch" | awk '{ print $3}')
-    if [ "$branch_name" == "" ]; then
-        branch_name=$(printf "$stat" | grep "^HEAD detached at" | awk '{ print $4}')
-    fi
-    printf "$branch_name"
-}
-
-function _prompt_git()
-{
-    is_repo=$(git rev-parse --is-inside-work-tree 2> /dev/null)
-    if [ "$is_repo" == "true" ]; then
-        git_flags=""
-        if [ "$ENV_BASH_PROMPT_GIT_STATUS_IGNORE_SUBMODULES" == "1" ]; then
-            git_flags+=" --ignore-submodules"
-        fi
-        if [ "$ENV_BASH_PROMPT_GIT_STATUS_IGNORE_UNTRACKED_FILES" == "1" ]; then
-            git_flags+=" --untracked-files=no"
-        fi
-        stat=$(git status $git_flags)
-
-        printf " "
-        printf "("
-        _print_in_color "$_color_green" "$(_prompt_git_branch_name "$stat")"
-        _print_in_color "$_color_red" "$(_prompt_git_modified "$stat")"
-        _print_in_color "$_color_green" "$(_prompt_git_staged "$stat")"
-        _print_in_color "$_color_blue" "$(_prompt_git_untracked "$stat")"
-        _print_in_color "$_color_green" "$(_prompt_git_branch_up_to_date "$stat")"
-        _print_in_color "$_color_green" "$(_prompt_git_branch_ahead "$stat")"
-        _print_in_color "$_color_green" "$(_prompt_git_branch_behind "$stat")"
-        _print_in_color "$_color_red" "$(_prompt_git_branch_diverged "$stat")"
-        printf ")"
-    else
-        printf ""
-    fi
-}
-
 function _prompt()
 {
-    last_command_status="$?"
-    prompt_sign_color="$_color_white"
-    if [ "$ENV_BASH_PROMPT_LAST_COMMAND_STATUS" == "1" ]; then
-        prompt_sign_color="$_color_yellow"
-        if [ "$last_command_status" == "0" ]; then
-            prompt_sign_color="$_color_green"
-        fi
+    path_color="01;37"
+    prompt_color="01;33"
+
+    is_repo=$(git rev-parse --is-inside-work-tree 2> /dev/null)
+    if [ "$is_repo" == "true" ]; then
+        prompt_color="01;32"
     fi
 
-    _print_in_color "$_color_white" "\u"
-    printf "@"
-    _print_in_color "$_color_yellow" "\h"
-    printf ":"
-    _print_in_color "$_color_blue" "\w"
-    if [ "$ENV_BASH_PROMPT_GIT_STATUS" == "1" ]; then
-        _prompt_git
-    fi
-    _print_in_color "$prompt_sign_color" " $ "
+    _print_in_color "$path_color" "\w"
+    _print_in_color "$prompt_color" " >> "
 }
 
 function _prompt_main()
@@ -183,19 +79,7 @@ function _prompt_main()
 
 _prompt_main
 
-
 # TERMINAL SETTINGS ----------------------------------------------------------------------
 
 # disable XON/XOFF flow control (CTRL-S/CTRL-Q)
 stty -ixon
-
-
-# DEFAULT CONFIGURATION ------------------------------------------------------------------
-
-export ENV_BASH_PROMPT_GIT_STATUS=1
-export ENV_BASH_PROMPT_GIT_STATUS_IGNORE_SUBMODULES=1
-export ENV_BASH_PROMPT_GIT_STATUS_IGNORE_UNTRACKED_FILES=0
-export ENV_BASH_PROMPT_LAST_COMMAND_STATUS=1
-
-
-# vim:cc=90
