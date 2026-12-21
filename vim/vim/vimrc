@@ -41,7 +41,8 @@ set wildoptions=pum
 set showcmd
 set laststatus=2
 set scrolloff=1
-set shortmess=filnxtToOSs
+set shortmess=filnxtToOs
+set maxsearchcount=9999 " max value, if performance is bad, reduce it
 set cmdwinheight=40
 set cursorline
 set showtabline=2
