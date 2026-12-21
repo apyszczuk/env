@@ -37,32 +37,10 @@ fi
 
 
 # HISTORY --------------------------------------------------------------------------------
-
 # do not save line if it starts with a space
 # do not save duplicate lines (session history has one copy of it)
 export HISTCONTROL=ignorespace:erasedups
-export HISTSIZE=50000
-
-# clear history duplicates leaving only the latests
-function _clear_history_duplicates()
-{
-    # if session is about not to save history
-    # or the history file have not yet been created
-    if [ -z "$HISTFILE" ] || [ ! -e "$HISTFILE" ]; then
-        return
-    fi
-
-    tac "$HISTFILE" |
-    awk '{$1=$1};1' |
-    cat -n |
-    sort -uk2 |
-    sort -nk1 |
-    tac |
-    cut -f2- > "$HISTFILE.$" && mv "$HISTFILE.$" "$HISTFILE"
-}
-
-_clear_history_duplicates
-
+export HISTSIZE=-1
 
 # PROMPT ---------------------------------------------------------------------------------
 
