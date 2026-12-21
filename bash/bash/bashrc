@@ -1,4 +1,4 @@
-# ALIASES --------------------------------------------------------------------------------
+# ALIASES ----------------------------------------------------------------------
 # ls
 alias ls='ls --color=auto --group-directories-first'
 alias ll='ls -lh'
@@ -18,31 +18,30 @@ alias gd='git diff'
 alias gds='git diff --staged'
 
 
-# MAN PAGER ------------------------------------------------------------------------------
+# MAN PAGER --------------------------------------------------------------------
 export MANPAGER="vim +MANPAGER --not-a-term -"
 
 
-# DIR COLORS -----------------------------------------------------------------------------
-
+# DIR COLORS -------------------------------------------------------------------
 if [[ $PS1 && -f ~/.dircolors ]]; then
     source ~/.dircolors
 fi
 
 
-# AUTO COMPLETION ------------------------------------------------------------------------
-
+# AUTO COMPLETION --------------------------------------------------------------
 if [[ $PS1 && -f /usr/share/bash-completion/bash_completion ]]; then
     . /usr/share/bash-completion/bash_completion
 fi
 
 
-# HISTORY --------------------------------------------------------------------------------
+# HISTORY ----------------------------------------------------------------------
 # do not save line if it starts with a space
 # do not save duplicate lines (session history has one copy of it)
 export HISTCONTROL=ignorespace:erasedups
 export HISTSIZE=-1
 
-# PROMPT ---------------------------------------------------------------------------------
+
+# PROMPT -----------------------------------------------------------------------
 function _print_in_color()
 {
     color="$1"
@@ -79,7 +78,7 @@ function _prompt_main()
 
 _prompt_main
 
-# TERMINAL SETTINGS ----------------------------------------------------------------------
 
+# TERMINAL SETTINGS ------------------------------------------------------------
 # disable XON/XOFF flow control (CTRL-S/CTRL-Q)
 stty -ixon
