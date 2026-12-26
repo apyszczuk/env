@@ -37,3 +37,6 @@
 [submodule "vim/vim/pack/vim-translate-shell/start/vim-translate-shell"]
 	path = vim/vim/pack/vim-translate-shell/start/vim-translate-shell
 	url = https://github.com/apyszczuk/vim-translate-shell.git
+[submodule "vim/vim/pack/vim-quickhl/start/vim-quickhl"]
+	path = vim/vim/pack/vim-quickhl/start/vim-quickhl
+	url = https://github.com/t9md/vim-quickhl.git
