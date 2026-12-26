@@ -267,6 +267,16 @@ let g:gitgutter_sign_removed_above_and_below    = 'D+'
 let g:gitgutter_sign_modified_removed           = 'DM'
 
 
+" ---- vim-quickhl -----------------------------------------------------------------------
+nnoremap m*     <Plug>(quickhl-manual-this-whole-word)
+nnoremap mg*    <Plug>(quickhl-manual-this)
+vnoremap m*     <Plug>(quickhl-manual-this)
+nnoremap mn     <Plug>(quickhl-manual-go-to-next)
+nnoremap mN     <Plug>(quickhl-manual-go-to-prev)
+nnoremap mqr    <Plug>(quickhl-manual-reset)
+nnoremap mqt    <Plug>(quickhl-manual-toggle)
+
+
 " ---- COLORS ----------------------------------------------------------------------------
 colorscheme gruvbox
 set background=dark
