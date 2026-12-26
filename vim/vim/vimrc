@@ -147,6 +147,10 @@ inoremap {;<CR> {};<Left><Left><CR><C-O>O
 " tags
 nnoremap m<C-I> :tag<CR>
 
+" repeat last command for selection
+xnoremap . :normal .<CR>
+" '<,'>norm @a
+
 " ---- COMMANDS --------------------------------------------------------------------------
 
 command! -nargs=1 -complete=help H :enew | :set buftype=help | :keepalt h <args>
