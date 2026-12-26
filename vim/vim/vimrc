@@ -151,6 +151,10 @@ nnoremap m<C-I> :tag<CR>
 xnoremap . :normal .<CR>
 " '<,'>norm @a
 
+" delete buffer (when closing window)
+nnoremap <silent> m<C-W><C-Q> :bd!<CR>
+
+
 " ---- COMMANDS --------------------------------------------------------------------------
 
 command! -nargs=1 -complete=help H :enew | :set buftype=help | :keepalt h <args>
