@@ -154,6 +154,19 @@ xnoremap . :normal .<CR>
 " delete buffer (when closing window)
 nnoremap <silent> m<C-W><C-Q> :bd!<CR>
 
+" number conversions - `ga` in visual mode
+function! s:number_conversion(n)
+    echo printf("(%d, 0x%x, 0%o, 0b%b)", a:n, a:n, a:n, a:n)
+endfunction
+
+function! s:number_conversion_m()
+    let l:n = getline("'<")[getpos("'<")[2]-1:getpos("'>")[2]-1]
+    call s:number_conversion(l:n)
+endfunction
+
+xnoremap ga :call <SID>number_conversion_m()<CR>
+command! -nargs=1 Num :call <SID>number_conversion(<f-args>)
+
 
 " ---- COMMANDS --------------------------------------------------------------------------
 
