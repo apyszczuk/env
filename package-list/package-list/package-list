@@ -19,7 +19,6 @@ ffmpeg
 gcc
 gimp
 git
-github-cli
 gnu-free-fonts
 grub
 gvim
@@ -44,6 +43,7 @@ ncdu
 neofetch
 ntfs-3g
 otf-font-awesome
+pass
 picom
 polkit
 python
@@ -58,12 +58,14 @@ tree
 ttf-dejavu
 ttf-liberation
 uncrustify
+unrar
 unzip
 usbutils
 vmware-horizon-client
 vmware-keymaps
 wget
 xclip
+xdotool
 xf86-video-ati
 xf86-video-vesa
 xorg-bdftopcf

@@ -34,9 +34,9 @@
 [submodule "vim/vim/pack/vim-tagbar/start/vim-tagbar"]
 	path = vim/vim/pack/vim-tagbar/start/vim-tagbar
 	url = https://github.com/preservim/tagbar.git
-[submodule "vim/vim/pack/vim-grepl/start/vim-grepl"]
-	path = vim/vim/pack/vim-grepl/start/vim-grepl
-	url = https://github.com/apyszczuk/vim-grepl.git
 [submodule "vim/vim/pack/vim-translate-shell/start/vim-translate-shell"]
 	path = vim/vim/pack/vim-translate-shell/start/vim-translate-shell
 	url = https://github.com/apyszczuk/vim-translate-shell.git
+[submodule "vim/vim/pack/vim-quickhl/start/vim-quickhl"]
+	path = vim/vim/pack/vim-quickhl/start/vim-quickhl
+	url = https://github.com/t9md/vim-quickhl.git

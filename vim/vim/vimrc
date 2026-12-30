@@ -11,6 +11,7 @@ command Qa      qa
 
 " ---- BUILT-IN EXTENSIONS ---------------------------------------------------------------
 packadd comment
+packadd cfilter
 runtime ftplugin/man.vim
 
 
@@ -21,6 +22,10 @@ cnoremap <C-B>      <Left>
 cnoremap <C-F>      <Right>
 cnoremap <Esc>b     <S-Left>
 cnoremap <Esc>f     <S-Right>
+cnoremap <C-K>      <C-\>estrpart(getcmdline(),0,getcmdpos()-1)<CR>
+cnoremap <C-D>      <Del>
+cnoremap <C-N>      <Down>
+cnoremap <C-P>      <Up>
 
 set cedit=^O
 
@@ -39,9 +44,11 @@ set wildoptions=pum
 set showcmd
 set laststatus=2
 set scrolloff=1
-set shortmess=filnxtToOSs
+set shortmess=filnxtToOs
+set maxsearchcount=9999 " max value, if performance is bad, reduce it
 set cmdwinheight=40
 set cursorline
+set showtabline=2
 
 " indent
 set tabstop=4
@@ -123,22 +130,52 @@ nnoremap <C-K> 10k
 nnoremap dD "_dd
 
 " quickfix window
-nnoremap <silent> mc        :ccl<CR>
-nnoremap <silent> mf        :lnext<CR>
-nnoremap <silent> mb        :lprev<CR>
+nnoremap <silent> mc    :ccl<CR>
+
+nnoremap <silent> [Q    :cfirst<CR>
+nnoremap <silent> [q    :cprev<CR>
+nnoremap <silent> ]q    :cnext<CR>
+nnoremap <silent> ]Q    :clast<CR>
 
 " location list
-nnoremap <silent> m<C-F>    :cnext<CR>
-nnoremap <silent> m<C-B>    :cprev<CR>
+nnoremap <silent> [A    :lfirst<CR>
+nnoremap <silent> [a    :lprev<CR>
+nnoremap <silent> ]a    :lnext<CR>
+nnoremap <silent> ]A    :llast<CR>
 
 " auto close
 inoremap {<CR>  {}<Left><CR><C-O>O
 inoremap {;<CR> {};<Left><Left><CR><C-O>O
 
+" tags
+nnoremap m<C-I> :tag<CR>
+
+" repeat last command for selection
+xnoremap . :normal .<CR>
+" '<,'>norm @a
+
+" delete buffer (when closing window)
+nnoremap <silent> m<C-W><C-Q> :bd!<CR>
+
+" number conversions - `ga` in visual mode
+function! s:number_conversion(n)
+    echo printf("(%d, 0x%x, 0%o, 0b%b)", a:n, a:n, a:n, a:n)
+endfunction
+
+function! s:number_conversion_m()
+    let l:n = getline("'<")[getpos("'<")[2]-1:getpos("'>")[2]-1]
+    call s:number_conversion(l:n)
+endfunction
+
+xnoremap ga :call <SID>number_conversion_m()<CR>
+command! -nargs=1 Num :call <SID>number_conversion(<f-args>)
+
 
 " ---- COMMANDS --------------------------------------------------------------------------
 
 command! -nargs=1 -complete=help H :enew | :set buftype=help | :keepalt h <args>
+command! -nargs=1 Find vimgrep "\%^" <args> | :copen
+command! -nargs=1 LFind lvimgrep "\%^" <args> | :lopen
 
 
 " ---- PLUGINS ---------------------------------------------------------------------------
@@ -153,7 +190,20 @@ let NERDTreeWinSize                 = 40
 let NERDTreeCascadeSingleChildDir   = 0
 let NERDTreeMapMenu                 = 'M'
 
-nnoremap <silent> <C-L><C-N>        :NERDTreeToggle \| :horizontal wincmd =<CR>
+function! s:toggle_nerdtree()
+    if !exists('g:NERDTree')
+        return
+    endif
+
+    if g:NERDTree.IsOpen()
+        :NERDTreeClose
+    else
+        :NERDTreeFind | :horizontal wincmd =
+    endif
+endfunction
+
+" nnoremap <silent> <C-L><C-N>        :NERDTreeToggle \| :horizontal wincmd =<CR>
+nnoremap <silent> <C-L><C-N>        :call <SID>toggle_nerdtree()<CR>
 nnoremap <silent> <C-L>nf           :NERDTreeFind<CR>
 
 autocmd BufEnter * if winnr('$') == 1
@@ -177,10 +227,11 @@ let g:asyncrun_open                 = 12
 nnoremap <silent> mgl               :Git! -p log --graph --decorate<CR>
 nnoremap <silent> <C-L><C-G>        :Gedit :<CR>
 nnoremap <C-L>df                    :silent G fetch \| :G diff FETCH_HEAD HEAD<CR>
+nnoremap <C-L>dF                    :silent G fetch \| :G diff FETCH_HEAD HEAD -- 
 
 
 " ---- vim-cool --------------------------------------------------------------------------
-let g:cool_total_matches            = 1
+let g:cool_total_matches            = 0 " because of the vimdiff bug
 
 
 
@@ -240,39 +291,141 @@ let g:gitgutter_sign_removed_above_and_below    = 'D+'
 let g:gitgutter_sign_modified_removed           = 'DM'
 
 
+" ---- vim-quickhl -----------------------------------------------------------------------
+nnoremap m*     <Plug>(quickhl-manual-this-whole-word)
+nnoremap mg*    <Plug>(quickhl-manual-this)
+vnoremap m*     <Plug>(quickhl-manual-this)
+nnoremap mn     <Plug>(quickhl-manual-go-to-next)
+nnoremap mN     <Plug>(quickhl-manual-go-to-prev)
+nnoremap mqr    <Plug>(quickhl-manual-reset)
+nnoremap mqt    <Plug>(quickhl-manual-toggle)
+
+
 " ---- COLORS ----------------------------------------------------------------------------
 colorscheme gruvbox
 set background=dark
 
-hi Normal ctermbg=NONE ctermfg=252
-hi StatusLine ctermbg=252 ctermfg=236
-hi StatusLineNC ctermfg=234
-hi CursorLine ctermbg=236
-hi TablineSel cterm=none ctermbg=237 ctermfg=222
-hi TablineFill cterm=none ctermbg=235 ctermfg=252
-hi Pmenu cterm=none ctermbg=none ctermfg=222
-hi PmenuSel cterm=none ctermbg=234 ctermfg=220
 
-hi! link StatusLineTerm StatusLine
-hi! link StatusLineTermNC StatusLineNC
+" ---- WINDOW VIEW -----------------------------------------------------------------------
+function! s:save_window_view()
+    if !exists("w:buffer_view")
+        let w:buffer_view = {}
+    endif
+    let w:buffer_view[bufnr("%")] = winsaveview()
+endfunction
 
-hi DiffDelete   cterm=none ctermbg=none ctermfg=167
-hi DiffAdd      cterm=none ctermbg=none ctermfg=142
-hi DiffChange   cterm=none ctermbg=none ctermfg=108
-hi DiffText     cterm=none ctermbg=none ctermfg=123
-hi link GitGutterAdd DiffAdd
-hi link GitGutterChange DiffChange
-hi link GitGutterDelete DiffDelete
-hi link GitGutterChangeDelete DiffDelete
-hi! link SignColumn LineNr
-hi! link CursorLineNr CursorLine
+function! s:restore_window_view()
+    let buf = bufnr("%")
+    if exists("w:buffer_view") && has_key(w:buffer_view, buf)
+        let v = winsaveview()
+        let is_file_begin = v.lnum == 1 && v.col == 0
+        if is_file_begin && !&diff
+            call winrestview(w:buffer_view[buf])
+        endif
+        unlet w:buffer_view[buf]
+    endif
+endfunction
 
-hi User1 ctermfg=007 ctermbg=236
-hi User2 ctermfg=007 ctermbg=236
-hi User3 ctermfg=236 ctermbg=236
-hi User4 ctermfg=239 ctermbg=236
+if v:version >= 700
+    autocmd BufLeave * call s:save_window_view()
+    autocmd BufEnter * call s:restore_window_view()
+endif
 
-hi MatchParen ctermbg=25
-hi Visual cterm=none ctermbg=58
-hi Error cterm=none ctermbg=none ctermfg=167
-hi ErrorMsg cterm=none ctermbg=none ctermfg=167
+
+" ---- TABLINE ---------------------------------------------------------------------------
+function! MyTabLabel(tabnr) abort
+    let l:bufnr = tabpagebuflist(a:tabnr)[tabpagewinnr(a:tabnr) - 1]
+
+    let l:modified = 0
+    if getbufvar(l:bufnr, '&modified')
+        let l:modified = 1
+    endif
+
+    let l:tablabel = ''
+    let l:custom_tablabel = gettabvar(a:tabnr, 'tablabel', '')
+
+    if empty(l:custom_tablabel)
+        let l:bufname = bufname(l:bufnr)
+
+        if empty(l:bufname)
+            let l:tablabel = empty(&buftype) ? 'No Name' : '<' . &buftype . '>'
+        else
+            let l:tablabel = fnamemodify(l:bufname, ':t')
+        endif
+    else
+        let l:tablabel .= l:custom_tablabel
+    endif
+
+    if l:modified
+        let l:tablabel .= '*'
+    endif
+
+    return tabpagewinnr(a:tabnr, '$') . " " . l:tablabel
+endfunction
+
+function! MyTabLine() abort
+    let l:tabline = ''
+
+    for l:num in range(1, tabpagenr('$'))
+        let l:tabline .= (l:num != tabpagenr()) ? '%#TabLine#' : '%#TabLineSel#'
+        let l:tabline .= '%' . l:num . 'T %{MyTabLabel(' . l:num . ')} '
+    endfor
+
+    let l:tabline .= '%#TabLineFill#%T%='
+    " let l:tabline .= repeat('%#TabLine#%999X[X]', l:num > 1)
+    if ProsetIsProject()
+        let l:tabline .= "%#TabLine#"
+        \ . "(" . ProsetGetProjectName() . ":" . ProsetGetSettingsName() . ")"
+    endif
+
+    return l:tabline
+endfunction
+
+
+" ---- TAB RENAME ------------------------------------------------------------------------
+function! TabRename(tablabel) abort
+    let t:tablabel = a:tablabel
+    execute 'redrawtabline'
+endfunction
+
+function! TabRename(tabnr, tablabel) abort
+    call settabvar(a:tabnr, 'tablabel', a:tablabel)
+    execute 'redrawtabline'
+endfunction
+
+function! s:rename_fugitive_tabname()
+    let l:cmd_name      = "basename $(git rev-parse --show-toplevel)"
+    let l:cmd_branch    = "git branch --show-current"
+    let l:cmd_head      = "git rev-parse --short HEAD"
+
+    let l:name_list     = systemlist(l:cmd_name)
+    let l:branch_list   = systemlist(l:cmd_branch)
+
+    let l:name = "N/A"
+    let l:branch = "N/A"
+
+    if !empty(l:name_list)
+        let l:name = l:name_list[0]
+    endif
+
+    if !empty(l:branch_list)
+        let l:branch = l:branch_list[0]
+    else
+        let l:head = systemlist(l:cmd_head)
+        if !empty(l:head)
+            let l:branch = l:head[0]
+        endif
+    endif
+
+    call TabRename(1, "(" . l:name . ":" . l:branch . ")")
+endfunction
+
+if exists('+showtabline')
+    command! -nargs=+ TabRename call TabRename(<f-args>)
+  
+    set tabline=%!MyTabLine()
+    augroup fugitive_tabname
+        autocmd!
+        autocmd User FugitiveChanged,FugitiveIndex :call <SID>rename_fugitive_tabname()
+    augroup END
+endif
